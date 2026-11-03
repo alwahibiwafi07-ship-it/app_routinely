@@ -19,6 +19,7 @@ export class GalatKalender extends Error {
 }
 
 export type JadwalUntukGoogle = {
+  id?: string; // untuk tautan balik ke Routinely
   judul: string;
   jamMulai: string; // "HH:MM"
   durasiMenit: number | null;
@@ -141,6 +142,20 @@ async function panggilGoogle(url: string, init: RequestInit): Promise<Response> 
   }
 }
 
+// Alamat publik aplikasi. Hanya dipakai kalau https, karena localhost tidak bisa dibuka dari HP
+function alamatAplikasi(): string | null {
+  const a = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  return a && a.startsWith("https://") ? a : null;
+}
+
+function deskripsiEvent(j: JadwalUntukGoogle): string {
+  const dasar = "Dibuat dari Routinely";
+  const alamat = alamatAplikasi();
+  if (!alamat) return dasar;
+  const tautan = `${alamat}/beranda${j.id ? `?jadwal=${encodeURIComponent(j.id)}` : ""}`;
+  return `${dasar}\n\nSelesai, jadwal ulang, atau batalkan di Routinely:\n${tautan}`;
+}
+
 // Mengembalikan ID event di Google Calendar
 export async function buatEventGoogle(userId: string, j: JadwalUntukGoogle): Promise<string> {
   const token = await ambilAccessToken(userId);
@@ -161,7 +176,7 @@ export async function buatEventGoogle(userId: string, j: JadwalUntukGoogle): Pro
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       summary: j.judul,
-      description: "Dibuat dari Routinely",
+      description: deskripsiEvent(j),
       ...waktu,
       recurrence: aturanUlang(j),
       reminders: { useDefault: true },

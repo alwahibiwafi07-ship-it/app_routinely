@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -24,7 +19,8 @@ model User {
   jadwal        Jadwal[]
   accounts      Account[]
   langganan Langganan?
-
+  pembayaran Pembayaran[]
+  
   @@unique([email])
   @@map("user")
 }
@@ -93,7 +89,7 @@ enum Paket {
 model Langganan {
   id           String   @id @default(cuid())
   userId       String   @unique
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   paket        Paket
   berakhirPada DateTime
   createdAt    DateTime @default(now())
@@ -148,4 +144,26 @@ model Kejadian {
   @@unique([jadwalId, tanggal])
   @@index([tanggal])
   @@map("kejadian")
+}
+
+enum StatusBayar {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+model Pembayaran {
+  id        String      @id @default(cuid())
+  orderId   String      @unique
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paket     Paket
+  jumlah    Int
+  status    StatusBayar @default(PENDING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([userId])
+  @@map("pembayaran")
 }

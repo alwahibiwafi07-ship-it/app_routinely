@@ -1,13 +1,15 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Crown, Plus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import TambahJadwalSheet from "@/components/TambahJadwalSheet";
 import BarisJadwal from "@/components/BarisJadwal";
 import { BATAS_GRATIS, HARGA, rupiah } from "@/lib/paket";
+import { sudahTerlewat } from "@/lib/waktu";
+import { useMenitSekarang } from "@/lib/useMenitSekarang";
 import type { ItemJadwal } from "@/lib/tipe";
 import { tandaiSelesai } from "./actions";
 
@@ -21,6 +23,8 @@ type Props = {
 
 export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro }: Props) {
   const router = useRouter();
+  const fokusId = useSearchParams().get("jadwal");
+  const menit = useMenitSekarang();
   const [, mulaiTransisi] = useTransition();
   const [sheetBuka, setSheetBuka] = useState(false);
   const [galat, setGalat] = useState("");
@@ -30,7 +34,20 @@ export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro
     lama.map((j) => (j.id === id ? { ...j, selesai: !j.selesai } : j))
   );
 
+  // Muat data terbaru setiap kali tab atau aplikasi kembali dibuka
+  useEffect(() => {
+    function saatKembali() {
+      if (document.visibilityState === "visible") router.refresh();
+    }
+    document.addEventListener("visibilitychange", saatKembali);
+    return () => document.removeEventListener("visibilitychange", saatKembali);
+  }, [router]);
+
+  const terlewat = (j: ItemJadwal) =>
+    menit >= 0 && !j.selesai && !j.seharian && sudahTerlewat(j.jam, menit);
+
   const jumlahSelesai = daftar.filter((j) => j.selesai).length;
+  const jumlahTerlewat = daftar.filter(terlewat).length;
   const sisaEsensial = daftar.filter((j) => j.esensial && !j.selesai).length;
   const persen = daftar.length ? (jumlahSelesai / daftar.length) * 100 : 0;
 
@@ -110,7 +127,6 @@ export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro
         )}
       </section>
 
-      {/* Ajakan berlangganan untuk akun gratis */}
       {!pro && (
         <Link
           href="/langganan"
@@ -138,9 +154,16 @@ export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro
 
       <div className="mt-5 flex items-center justify-between">
         <h2 className="text-sm font-semibold">Hari Ini</h2>
-        <span className="rounded-md bg-soft px-2 py-1 text-xs font-semibold text-soft-foreground">
-          {daftar.length} Jadwal
-        </span>
+        <div className="flex items-center gap-2">
+          {jumlahTerlewat > 0 && (
+            <span className="rounded-md bg-amber-500/15 px-2 py-1 text-xs font-semibold text-amber-600">
+              {jumlahTerlewat} terlewat
+            </span>
+          )}
+          <span className="rounded-md bg-soft px-2 py-1 text-xs font-semibold text-soft-foreground">
+            {daftar.length} Jadwal
+          </span>
+        </div>
       </div>
 
       {daftar.length === 0 ? (
@@ -150,7 +173,13 @@ export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro
       ) : (
         <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card shadow-sm">
           {daftar.map((j) => (
-            <BarisJadwal key={j.id} item={j} onToggle={toggle} />
+            <BarisJadwal
+              key={j.id}
+              item={j}
+              onToggle={toggle}
+              terlewat={terlewat(j)}
+              disorot={j.id === fokusId}
+            />
           ))}
         </ul>
       )}

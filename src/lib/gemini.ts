@@ -35,25 +35,33 @@ export async function panggilAI({ sistem, pesan, skema, suhu = 0.5 }: Opsi): Pro
   const kunci = process.env.GEMINI_API_KEY;
   if (!kunci) throw new GalatAI("KUNCI", "GEMINI_API_KEY belum diatur di .env");
 
-  let res: Response;
-  try {
-    res = await fetch(`${URL_DASAR}/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sistem }] },
-        contents: pesan.map((p) => ({ role: p.peran, parts: [{ text: p.teks }] })),
-        generationConfig: {
-          temperature: suhu,
-          responseMimeType: "application/json",
-          responseSchema: skema,
-        },
-      }),
-      signal: AbortSignal.timeout(20_000),
-    });
-  } catch {
-    throw new GalatAI("JARINGAN", "Gagal menghubungi Gemini (jaringan atau timeout)");
+  let res: Response | undefined;
+  for (let percobaan = 1; percobaan <= 2; percobaan++) {
+    try {
+      res = await fetch(`${URL_DASAR}/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sistem }] },
+          contents: pesan.map((p) => ({ role: p.peran, parts: [{ text: p.teks }] })),
+          generationConfig: {
+            temperature: suhu,
+            responseMimeType: "application/json",
+            responseSchema: skema,
+          },
+        }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      // 503 = Gemini sedang penuh, layak dicoba sekali lagi
+      if (res.status === 503 && percobaan < 2) continue;
+      break;
+    } catch {
+      if (percobaan === 2) {
+        throw new GalatAI("JARINGAN", "Gagal menghubungi Gemini (jaringan atau timeout)");
+      }
+    }
   }
+  if (!res) throw new GalatAI("JARINGAN", "Gagal menghubungi Gemini (jaringan atau timeout)");
 
   if (!res.ok) {
     const isi = await res.text().catch(() => "");

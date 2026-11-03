@@ -9,7 +9,9 @@ import {
   buatEventGoogle,
   hapusEventGoogle,
   hapusInstansiGoogle,
+  type JadwalUntukGoogle,
 } from "@/lib/googleCalendar";
+import { jamKeMenit, menitSekarangWIB } from "@/lib/waktu";
 import { cariHariPenuh } from "@/lib/jadwal";
 import { apakahPro } from "@/lib/langganan";
 
@@ -241,4 +243,130 @@ export async function hapusJadwal(
   }
 
   segarkan();
+}
+
+export type JadwalUlangInput = {
+  jadwalId: string;
+  dariISO: string; // tanggal kemunculan yang dipindahkan
+  keISO: string; // tanggal baru
+  jam: string; // jam baru "HH:MM" (diabaikan untuk jadwal seharian)
+};
+
+// Memindahkan SATU kemunculan jadwal ke tanggal dan jam baru.
+// - Jadwal sekali   : jadwalnya sendiri yang dipindah
+// - Jadwal berulang : kemunculan tanggal ini ditandai DITUNDA dan dibuatkan jadwal sekali baru.
+//                     Jadwal berulangnya tetap berjalan seperti biasa.
+export async function jadwalkanUlang(input: JadwalUlangInput): Promise<HasilBuat> {
+  const { user } = await wajibLogin();
+  const dari = tanggalValid(input.dariISO);
+  const ke = tanggalValid(input.keISO);
+
+  const lama = await prisma.jadwal.findFirst({
+    where: { id: input.jadwalId, userId: user.id, aktif: true },
+  });
+  if (!lama) throw new Error("Jadwal tidak ditemukan");
+
+  const jam = lama.seharian ? "00:00" : input.jam;
+  if (!POLA_JAM.test(jam)) throw new Error("Jam tidak valid");
+
+  // Waktu baru harus belum lewat
+  const hariIni = hariIniWIB();
+  if (input.keISO < hariIni) throw new Error("Tanggal sudah lewat");
+  if (input.keISO === hariIni && !lama.seharian && jamKeMenit(jam) <= menitSekarangWIB()) {
+    throw new Error("Jam sudah lewat");
+  }
+  if (input.keISO === input.dariISO && jam === lama.jamMulai) {
+    throw new Error("Waktunya sama dengan sebelumnya");
+  }
+
+  const catatan = await prisma.kejadian.findUnique({
+    where: { jadwalId_tanggal: { jadwalId: lama.id, tanggal: dari } },
+    select: { status: true },
+  });
+  if (catatan?.status === "SELESAI") throw new Error("Jadwal ini sudah selesai");
+
+  // Jadwal sekali baru di tanggal tujuan ikut dihitung dalam kuota akun gratis
+  const penuh = await cekBatas(
+    user.id,
+    validasi({
+      judul: lama.judul,
+      jam,
+      tanggalISO: input.keISO,
+      pengulangan: "SEKALI",
+      seharian: lama.seharian,
+    }),
+    { abaikanId: lama.pengulangan === "SEKALI" ? lama.id : undefined },
+  );
+  if (penuh) return { sinkron: "batas", tanggalPenuh: penuh };
+
+  let barisBaru: JadwalUntukGoogle & { id: string };
+
+  if (lama.pengulangan === "SEKALI") {
+    const [diperbarui] = await prisma.$transaction([
+      prisma.jadwal.update({
+        where: { id: lama.id },
+        data: { tanggalMulai: ke, jamMulai: jam },
+      }),
+      prisma.kejadian.upsert({
+        where: { jadwalId_tanggal: { jadwalId: lama.id, tanggal: dari } },
+        create: { jadwalId: lama.id, tanggal: dari, status: "DITUNDA", dipindahKe: ke },
+        update: { status: "DITUNDA", dipindahKe: ke, keterangan: null },
+      }),
+      // Kalau dipindah ke tanggal yang pernah tercatat (termasuk tanggal yang sama,
+      // hanya beda jam), catatan itu dihapus supaya jadwal tetap tampil
+      prisma.kejadian.deleteMany({
+        where: { jadwalId: lama.id, tanggal: ke, status: { not: "SELESAI" } },
+      }),
+    ]);
+    barisBaru = diperbarui;
+  } else {
+    const [dibuat] = await prisma.$transaction([
+      prisma.jadwal.create({
+        data: {
+          userId: user.id,
+          judul: lama.judul,
+          lokasi: lama.lokasi,
+          jamMulai: jam,
+          durasiMenit: lama.durasiMenit,
+          zonaWaktu: lama.zonaWaktu,
+          seharian: lama.seharian,
+          tanggalMulai: ke,
+          pengulangan: "SEKALI",
+          hariMinggu: [],
+          esensial: lama.esensial,
+        },
+      }),
+      prisma.kejadian.upsert({
+        where: { jadwalId_tanggal: { jadwalId: lama.id, tanggal: dari } },
+        create: { jadwalId: lama.id, tanggal: dari, status: "DITUNDA", dipindahKe: ke },
+        update: { status: "DITUNDA", dipindahKe: ke, keterangan: null },
+      }),
+    ]);
+    barisBaru = dibuat;
+  }
+
+  // Samakan dengan Google Calendar. Kalau gagal, perubahan di Routinely tetap berlaku.
+  let sinkron: HasilBuat["sinkron"] = "ok";
+  let eventLamaTerhapus = false;
+  try {
+    if (lama.googleEventId) {
+      if (lama.pengulangan === "SEKALI") {
+        await hapusEventGoogle(user.id, lama.googleEventId);
+        eventLamaTerhapus = true;
+      } else {
+        await hapusInstansiGoogle(user.id, lama.googleEventId, input.dariISO);
+      }
+    }
+    const eventId = await buatEventGoogle(user.id, barisBaru);
+    await prisma.jadwal.update({ where: { id: barisBaru.id }, data: { googleEventId: eventId } });
+  } catch (e) {
+    sinkron = e instanceof GalatKalender && e.kode === "IZIN" ? "izin" : "gagal";
+    console.error("SINKRON JADWAL ULANG GAGAL:", e instanceof Error ? e.message : e);
+    if (eventLamaTerhapus) {
+      await prisma.jadwal.update({ where: { id: lama.id }, data: { googleEventId: null } });
+    }
+  }
+
+  segarkan();
+  return { sinkron };
 }

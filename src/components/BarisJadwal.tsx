@@ -1,26 +1,39 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Check, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { CalendarClock, Check, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { hapusJadwal } from "@/app/(app)/beranda/actions";
 import type { ItemJadwal } from "@/lib/tipe";
 import EditJadwalSheet from "./EditJadwalSheet";
+import JadwalUlangSheet from "./JadwalUlangSheet";
 
 type Props = {
   item: ItemJadwal;
   // Kalau diisi, tampil lingkaran "selesai" (dipakai untuk jadwal hari ini)
   onToggle?: (item: ItemJadwal) => void;
-  // Dipanggil setelah edit atau hapus berhasil (mis. untuk memuat ulang kalender)
+  // Dipanggil setelah edit, jadwal ulang, atau hapus berhasil (mis. untuk memuat ulang kalender)
   setelahAksi?: () => void;
+  // Waktunya sudah lewat dan belum diselesaikan
+  terlewat?: boolean;
+  // Disorot saat halaman dibuka dari tautan di Google Calendar
+  disorot?: boolean;
 };
 
-// Satu baris jadwal lengkap dengan menu Edit / Hapus. Pakai di dalam <ul>.
-export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
+// Satu baris jadwal lengkap dengan menu Edit / Jadwal ulang / Hapus. Pakai di dalam <ul>.
+export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, disorot }: Props) {
   const [menu, setMenu] = useState(false);
   const [dialogHapus, setDialogHapus] = useState(false);
   const [edit, setEdit] = useState(false);
+  const [ulang, setUlang] = useState(false);
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
+  const baris = useRef<HTMLLIElement>(null);
+
+  const perluTindakan = !!terlewat && !j.selesai;
+
+  useEffect(() => {
+    if (disorot) baris.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [disorot]);
 
   function hapus(lingkup: "ini" | "semua") {
     setGalat("");
@@ -43,7 +56,12 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
   }
 
   return (
-    <li className={`p-4 transition ${sibuk ? "opacity-50" : ""}`}>
+    <li
+      ref={baris}
+      className={`p-4 transition ${sibuk ? "opacity-50" : ""} ${
+        disorot ? "bg-soft ring-2 ring-primary/50" : ""
+      }`}
+    >
       <div className="flex items-start gap-3">
         {onToggle ? (
           <button
@@ -66,6 +84,7 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
               {j.waktu}
             </span>
             {j.tanggal && <span className="text-muted"> • {j.tanggal}</span>}
+            {perluTindakan && <span className="font-semibold text-amber-600"> • Terlewat</span>}
           </p>
         </div>
 
@@ -82,6 +101,27 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
         </button>
       </div>
 
+      {/* Tiga pilihan untuk jadwal yang terlewat */}
+      {perluTindakan && (
+        <div className="mt-3 rounded-xl bg-amber-500/10 p-3">
+          <p className="text-xs font-semibold text-amber-600">Waktunya sudah lewat. Bagaimana jadwal ini?</p>
+          <div className="mt-2 grid grid-cols-3 gap-2 text-xs font-semibold">
+            <button
+              onClick={() => onToggle?.(j)}
+              className="rounded-lg bg-emerald-600 py-2 text-white"
+            >
+              Selesai
+            </button>
+            <button onClick={() => setUlang(true)} className="rounded-lg bg-soft py-2 text-primary">
+              Jadwal ulang
+            </button>
+            <button onClick={() => hapus("ini")} className="rounded-lg bg-red-500/10 py-2 text-red-500">
+              Batalkan
+            </button>
+          </div>
+        </div>
+      )}
+
       {menu && (
         <div className="mt-3 flex items-center justify-around rounded-xl bg-card py-2.5 text-sm font-semibold shadow-md">
           <button
@@ -92,6 +132,15 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
             className="flex items-center gap-1.5 text-primary"
           >
             <Pencil className="size-4" /> Edit
+          </button>
+          <button
+            onClick={() => {
+              setMenu(false);
+              setUlang(true);
+            }}
+            className="flex items-center gap-1.5 text-amber-600"
+          >
+            <CalendarClock className="size-4" /> Ulang
           </button>
           <button onClick={klikHapus} className="flex items-center gap-1.5 text-red-500">
             <Trash2 className="size-4" /> Hapus
@@ -135,10 +184,7 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
               >
                 Semua jadwal ini
               </button>
-              <button
-                onClick={() => setDialogHapus(false)}
-                className="py-2 text-sm text-muted"
-              >
+              <button onClick={() => setDialogHapus(false)} className="py-2 text-sm text-muted">
                 Batal
               </button>
             </div>
@@ -148,6 +194,10 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi }: Props) {
 
       {edit && (
         <EditJadwalSheet item={j} onTutup={() => setEdit(false)} setelahAksi={setelahAksi} />
+      )}
+
+      {ulang && (
+        <JadwalUlangSheet item={j} onTutup={() => setUlang(false)} setelahAksi={setelahAksi} />
       )}
     </li>
   );

@@ -13,7 +13,7 @@ const jadwal = [
 
 export default function LoginPage() {
   const [setuju, setSetuju] = useState(false);
-  const [coba, setCoba] = useState(false); // sudah pernah menekan tombol?
+  const [coba, setCoba] = useState(false);
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState("");
 
@@ -40,7 +40,6 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen justify-center bg-[#faf9ff] text-slate-900">
       <div className="flex w-full max-w-sm flex-col px-5 py-8">
-        {/* Header */}
         <header className="flex items-center gap-3">
           <div className="flex size-14 items-center justify-center rounded-2xl bg-indigo-600">
             <InfinityIcon className="size-7 text-white" />
