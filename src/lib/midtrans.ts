@@ -100,7 +100,12 @@ export type StatusBayar = "PENDING" | "PAID" | "FAILED" | "EXPIRED";
 export function petakanStatus(n: NotifMidtrans): StatusBayar {
   const s = n.transaction_status;
   if (s === "settlement") return "PAID";
-  if (s === "capture") return n.fraud_status === "challenge" ? "PENDING" : "PAID";
+  // Kartu kredit: hanya "accept" yang lunas. "deny" = ditolak sistem anti-penipuan Midtrans
+  if (s === "capture") {
+    if (n.fraud_status === "accept") return "PAID";
+    if (n.fraud_status === "deny") return "FAILED";
+    return "PENDING"; // challenge: menunggu keputusan Midtrans
+  }
   if (s === "expire") return "EXPIRED";
   if (s === "deny" || s === "cancel" || s === "failure") return "FAILED";
   return "PENDING";

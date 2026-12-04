@@ -22,6 +22,15 @@ export async function buatTransaksi(paket: KodePaket): Promise<HasilTransaksi> {
   const jumlah = HARGA[paket]; // selalu dari server
   const orderId = `RTN-${Date.now().toString(36)}-${randomBytes(4).toString("hex")}`;
 
+  // Catat dulu di database, BARU minta token ke Midtrans. Kalau urutannya terbalik dan
+  // database gagal, pengguna bisa membayar tanpa catatan sehingga Pro tidak pernah aktif.
+  try {
+    await prisma.pembayaran.create({ data: { orderId, userId: user.id, paket, jumlah } });
+  } catch (e) {
+    console.error("buatTransaksi gagal (database):", e);
+    return { ok: false, pesan: "Gagal menyiapkan pembayaran. Coba lagi sebentar lagi." };
+  }
+
   try {
     const token = await buatTokenSnap({
       orderId,
@@ -30,10 +39,12 @@ export async function buatTransaksi(paket: KodePaket): Promise<HasilTransaksi> {
       nama: user.name ?? "",
       email: user.email,
     });
-    await prisma.pembayaran.create({ data: { orderId, userId: user.id, paket, jumlah } });
     return { ok: true, token, orderId };
   } catch (e) {
-    console.error("buatTransaksi gagal:", e);
+    console.error("buatTransaksi gagal (Midtrans):", e);
+    await prisma.pembayaran
+      .update({ where: { orderId }, data: { status: "FAILED" } })
+      .catch(() => {});
     return { ok: false, pesan: "Gagal menyiapkan pembayaran. Coba lagi sebentar lagi." };
   }
 }
