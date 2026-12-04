@@ -21,13 +21,21 @@ type Props = {
 };
 
 // Class Tailwind ditulis lengkap supaya tidak hilang saat build
+// Warnanya dari token tema, jadi ikut berganti saat tema diganti
 const WARNA_TITIK: Record<KodeUlang, string> = {
-  SEKALI: "bg-indigo-500",
-  HARIAN: "bg-slate-400",
-  MINGGUAN: "bg-emerald-500",
-  BULANAN: "bg-sky-500",
-  TAHUNAN: "bg-amber-500",
+  SEKALI: "bg-primary",
+  HARIAN: "bg-muted",
+  MINGGUAN: "bg-success-solid",
+  BULANAN: "bg-info-solid",
+  TAHUNAN: "bg-warning-solid",
 };
+
+const KETERANGAN: { kode: KodeUlang; label: string }[] = [
+  { kode: "SEKALI", label: "Sekali" },
+  { kode: "MINGGUAN", label: "Mingguan" },
+  { kode: "BULANAN", label: "Bulanan" },
+  { kode: "TAHUNAN", label: "Tahunan" },
+];
 
 export default function KalenderView({ hariIniISO, tahunAwal, bulanAwal, dataAwal }: Props) {
   const [tahun, setTahun] = useState(tahunAwal);
@@ -90,30 +98,12 @@ export default function KalenderView({ hariIniISO, tahunAwal, bulanAwal, dataAwa
     <div className="px-5 pb-28 pt-8">
       <header className="flex items-end justify-between">
         <div>
-          <div className="flex items-center gap-1 text-sm text-muted">
-            <button
-              onClick={() => pindahBulan(-1)}
-              aria-label="Bulan sebelumnya"
-              className="rounded-full p-1 hover:bg-soft"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <span>
-              {NAMA_BULAN[bulan]} {tahun}
-            </span>
-            <button
-              onClick={() => pindahBulan(1)}
-              aria-label="Bulan berikutnya"
-              className="rounded-full p-1 hover:bg-soft"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-          <h1 className="text-3xl font-bold">Kalender</h1>
+          <p className="text-sm font-medium text-muted">Jadwalmu sebulan</p>
+          <h1 className="text-3xl font-extrabold tracking-tight">Kalender</h1>
         </div>
         <button
           onClick={keHariIni}
-          className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold text-primary"
+          className="rounded-full bg-soft px-3.5 py-2 text-xs font-semibold text-soft-foreground transition active:scale-95"
         >
           Hari ini
         </button>
@@ -124,7 +114,27 @@ export default function KalenderView({ hariIniISO, tahunAwal, bulanAwal, dataAwa
           memuat ? "opacity-60" : ""
         }`}
       >
-        <div className="grid grid-cols-7 text-center text-xs text-muted">
+        <div className="mb-2 flex items-center justify-between">
+          <button
+            onClick={() => pindahBulan(-1)}
+            aria-label="Bulan sebelumnya"
+            className="flex size-9 items-center justify-center rounded-full text-muted transition hover:bg-soft hover:text-foreground"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <p className="text-base font-bold">
+            {NAMA_BULAN[bulan]} {tahun}
+          </p>
+          <button
+            onClick={() => pindahBulan(1)}
+            aria-label="Bulan berikutnya"
+            className="flex size-9 items-center justify-center rounded-full text-muted transition hover:bg-soft hover:text-foreground"
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-7 text-center text-[11px] font-semibold uppercase tracking-wide text-muted">
           {HARI_SINGKAT.map((h) => (
             <div key={h} className="py-2">
               {h}
@@ -149,9 +159,9 @@ export default function KalenderView({ hariIniISO, tahunAwal, bulanAwal, dataAwa
                   className={[
                     "flex size-9 items-center justify-center rounded-full text-sm font-medium transition-colors",
                     aktif
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-primary font-bold text-primary-foreground shadow-md shadow-primary/30"
                       : adaHariIni
-                        ? "bg-soft font-bold text-primary"
+                        ? "bg-soft font-bold text-soft-foreground ring-1 ring-primary/40"
                         : s.bulanIni
                           ? "hover:bg-soft"
                           : "text-muted opacity-40",
@@ -171,28 +181,37 @@ export default function KalenderView({ hariIniISO, tahunAwal, bulanAwal, dataAwa
             );
           })}
         </div>
+
+        <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-line pt-3">
+          {KETERANGAN.map((k) => (
+            <span key={k.kode} className="flex items-center gap-1.5 text-[11px] text-muted">
+              <span className={`size-2 rounded-full ${WARNA_TITIK[k.kode]}`} />
+              {k.label}
+            </span>
+          ))}
+        </div>
       </section>
 
       {galat && (
-        <p role="alert" className="mt-3 text-center text-xs font-medium text-red-500">
+        <p role="alert" className="mt-3 text-center text-xs font-medium text-danger-ink">
           {galat}
         </p>
       )}
 
       <section className="mt-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{formatTanggalPanjang(terpilih)}</h2>
-          <span className="rounded-full bg-soft px-2.5 py-1 text-xs font-medium text-primary">
+          <h2 className="text-base font-bold">{formatTanggalPanjang(terpilih)}</h2>
+          <span className="rounded-full bg-soft px-2.5 py-1 text-xs font-semibold text-soft-foreground">
             {daftarTerpilih.length} Jadwal
           </span>
         </div>
 
         {daftarTerpilih.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-soft px-4 py-6 text-center text-sm text-muted">
+          <p className="mt-3 rounded-3xl border border-dashed border-line bg-card px-4 py-8 text-center text-sm text-muted">
             Belum ada jadwal di tanggal ini.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-card shadow-sm">
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
             {daftarTerpilih.map((j) => (
               <BarisJadwal
                 key={`${j.id}-${j.iso}`}

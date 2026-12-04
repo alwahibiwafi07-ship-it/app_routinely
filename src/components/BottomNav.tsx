@@ -14,23 +14,21 @@ export default function BottomNav() {
   const pathname = usePathname(); // alamat halaman yang sedang dibuka
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-20 mx-auto w-full max-w-sm border-t border-slate-100 bg-indigo-50/80 backdrop-blur">
-      <ul className="flex justify-around py-2">
+    <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-sm border-t border-line bg-nav pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+      <ul className="flex justify-around px-2 py-2">
         {menu.map(({ href, label, Icon, cocok }) => {
-        const aktif = cocok.some((p) => pathname.startsWith(p));
+          const aktif = cocok.some((p) => pathname.startsWith(p));
           return (
-            <li key={href}>
+            <li key={href} className="flex-1">
               <Link
                 href={href}
-                className={`flex flex-col items-center gap-0.5 px-4 py-1 text-[11px] font-semibold ${
-                  aktif ? "text-indigo-600" : "text-slate-500"
+                aria-current={aktif ? "page" : undefined}
+                className={`mx-auto flex w-fit flex-col items-center gap-1 rounded-2xl px-5 py-1.5 text-[11px] font-semibold transition-colors ${
+                  aktif ? "bg-soft text-primary" : "text-muted hover:text-foreground"
                 }`}
               >
-                <Icon className="size-5" />
+                <Icon className="size-5" strokeWidth={aktif ? 2.4 : 2} />
                 {label}
-                <span
-                  className={`size-1 rounded-full ${aktif ? "bg-indigo-600" : "bg-transparent"}`}
-                />
               </Link>
             </li>
           );

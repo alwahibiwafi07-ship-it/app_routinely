@@ -76,7 +76,7 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center"
+      className="fixed inset-0 z-40 flex animate-pudar items-end justify-center bg-overlay p-4 sm:items-center"
       onClick={onTutup}
     >
       <div
@@ -84,24 +84,25 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
         aria-modal="true"
         aria-label="Jadwal ulang"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-card p-5 text-foreground shadow-xl"
+        className="w-full max-w-sm animate-naik rounded-3xl bg-card p-5 text-foreground shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-bold">
-              <CalendarClock className="size-5 text-primary" /> Jadwal ulang
-            </h3>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-warning-soft text-warning-ink">
+              <CalendarClock className="size-5" />
+            </span>
+            <h3 className="mt-3 text-lg font-bold">Jadwal ulang</h3>
             <p className="mt-1 text-sm text-muted">
               &ldquo;{item.judul}&rdquo; semula {item.waktu}
             </p>
           </div>
-          <button onClick={onTutup} aria-label="Tutup" className="rounded-full bg-soft p-2">
+          <button onClick={onTutup} aria-label="Tutup" className="rounded-full bg-soft p-2 text-muted transition hover:text-foreground">
             <X className="size-4" />
           </button>
         </div>
 
         {item.kodeUlang !== "SEKALI" && (
-          <p className="mt-3 rounded-lg bg-soft px-3 py-2 text-xs text-soft-foreground">
+          <p className="mt-3 rounded-xl bg-info-soft px-3 py-2 text-xs text-info-ink">
             Hanya kemunculan tanggal ini yang dipindah. Jadwal berulangnya tetap berjalan.
           </p>
         )}
@@ -110,14 +111,14 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
           {!item.seharian && (
             <button
               onClick={() => setPilihan(satuJamLagi())}
-              className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold text-primary"
+              className="rounded-full border border-line bg-soft px-3.5 py-2 text-xs font-semibold text-soft-foreground transition active:scale-95"
             >
               1 jam lagi
             </button>
           )}
           <button
             onClick={() => setPilihan({ tanggal: tambahHari(hariIni, 1), jam: item.jam })}
-            className="rounded-full bg-soft px-3 py-1.5 text-xs font-semibold text-primary"
+            className="rounded-full border border-line bg-soft px-3.5 py-2 text-xs font-semibold text-soft-foreground transition active:scale-95"
           >
             Besok{item.seharian ? "" : ", jam sama"}
           </button>
@@ -131,7 +132,7 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
               min={hariIni}
               value={pilihan.tanggal}
               onChange={(e) => setPilihan({ ...pilihan, tanggal: e.target.value })}
-              className="rounded-xl bg-soft px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
+              className="rounded-xl border border-line bg-input px-3 py-2.5 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
           {!item.seharian && (
@@ -141,27 +142,27 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
                 type="time"
                 value={pilihan.jam}
                 onChange={(e) => setPilihan({ ...pilihan, jam: e.target.value })}
-                className="rounded-xl bg-soft px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary"
+                className="rounded-xl border border-line bg-input px-3 py-2.5 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </label>
           )}
         </div>
 
         {waktuLewat && !tidakLengkap && (
-          <p className="mt-3 text-xs font-medium text-amber-600">Pilih waktu yang belum lewat.</p>
+          <p className="mt-3 text-xs font-medium text-warning-ink">Pilih waktu yang belum lewat.</p>
         )}
         {galat && (
-          <p role="alert" className="mt-3 text-xs font-medium text-red-500">{galat}</p>
+          <p role="alert" className="mt-3 text-xs font-medium text-danger-ink">{galat}</p>
         )}
         {catatan && (
-          <p role="status" className="mt-3 text-xs font-medium text-amber-600">{catatan}</p>
+          <p role="status" className="mt-3 text-xs font-medium text-warning-ink">{catatan}</p>
         )}
 
         <div className="mt-5 flex flex-col gap-2">
           {catatan ? (
             <button
               onClick={onTutup}
-              className="rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+              className="rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
             >
               Tutup
             </button>
@@ -169,12 +170,12 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
             <button
               onClick={simpan}
               disabled={nonaktif}
-              className="rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              className="rounded-2xl bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
             >
               {sibuk ? "Menyimpan..." : "Jadwalkan ulang"}
             </button>
           )}
-          <button onClick={onTutup} className="py-2 text-sm text-muted">Batal</button>
+          <button onClick={onTutup} className="py-2 text-sm font-medium text-muted">Batal</button>
         </div>
       </div>
     </div>

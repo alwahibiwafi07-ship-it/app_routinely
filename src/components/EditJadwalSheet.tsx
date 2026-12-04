@@ -25,7 +25,7 @@ const OPSI_ULANG: { kode: KodeUlang; label: string }[] = [
 const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 const gayaInput =
-  "mt-1 w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm outline-none focus:border-primary";
+  "mt-1.5 w-full rounded-xl border border-line bg-input px-3 py-2.5 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
   const [judul, setJudul] = useState(item.judul);
@@ -76,7 +76,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/40"
+      className="fixed inset-0 z-40 flex animate-pudar items-end justify-center bg-overlay"
       onClick={onTutup}
     >
       <div
@@ -84,7 +84,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
         aria-modal="true"
         aria-label="Edit jadwal"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-t-3xl bg-card p-5 pb-6 shadow-xl"
+        className="max-h-[92vh] w-full max-w-sm animate-naik overflow-y-auto rounded-t-[28px] bg-card p-5 pb-6 text-foreground shadow-2xl"
       >
         <span className="mx-auto block h-1 w-10 rounded-full bg-line" />
 
@@ -93,7 +93,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
           <button
             onClick={onTutup}
             aria-label="Tutup"
-            className="flex size-9 items-center justify-center rounded-full bg-soft"
+            className="flex size-9 items-center justify-center rounded-full bg-soft text-muted transition hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -132,12 +132,12 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-input px-3 py-2.5 text-sm">
             <input
               type="checkbox"
               checked={seharian}
               onChange={(e) => setSeharian(e.target.checked)}
-              className="size-4 accent-indigo-600"
+              className="size-4 shrink-0 accent-primary"
             />
             Seharian (tanpa jam, cocok untuk ulang tahun atau hari penting)
           </label>
@@ -167,7 +167,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
                     type="button"
                     onClick={() => ubahHari(i)}
                     aria-pressed={hari.includes(i)}
-                    className={`flex-1 rounded-lg py-2 text-xs font-semibold ${
+                    className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${
                       hari.includes(i) ? "bg-primary text-primary-foreground" : "bg-soft text-muted"
                     }`}
                   >
@@ -179,7 +179,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
           )}
 
           {item.kodeUlang !== "SEKALI" && (
-            <p className="rounded-xl bg-soft px-3 py-2 text-xs text-muted">
+            <p className="rounded-xl bg-info-soft px-3 py-2 text-xs text-info-ink">
               Perubahan berlaku untuk seluruh jadwal berulang ini, bukan hanya tanggal{" "}
               {formatTanggalPanjang(item.iso)}.
             </p>
@@ -205,7 +205,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
         )}
 
         {selesaiTanpaKalender && (
-          <p role="status" className="mt-4 rounded-xl bg-soft px-3 py-2.5 text-xs">
+          <p role="status" className="mt-4 rounded-xl bg-warning-soft px-3 py-2.5 text-xs text-warning-ink">
             Perubahan tersimpan di Routinely, tetapi{" "}
             {hasil.sinkron === "izin"
               ? "izin Google Calendar belum aktif atau sudah kedaluwarsa. Coba keluar lalu login lagi."
@@ -214,7 +214,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
         )}
 
         {galat && (
-          <p role="alert" className="mt-3 text-center text-xs font-medium text-red-500">
+          <p role="alert" className="mt-3 text-center text-xs font-medium text-danger-ink">
             {galat}
           </p>
         )}
@@ -222,7 +222,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
         {selesaiTanpaKalender ? (
           <button
             onClick={onTutup}
-            className="mt-4 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground"
+            className="mt-5 h-12 w-full rounded-2xl bg-primary font-semibold text-primary-foreground"
           >
             Tutup
           </button>
@@ -230,7 +230,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
           <button
             onClick={simpan}
             disabled={menyimpan}
-            className="mt-4 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/30 disabled:opacity-50"
+            className="mt-5 h-12 w-full rounded-2xl bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition active:scale-[0.98] disabled:opacity-50"
           >
             {menyimpan ? "Menyimpan..." : "Simpan perubahan"}
           </button>

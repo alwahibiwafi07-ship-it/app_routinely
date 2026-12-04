@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Crown, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, CircleCheck, Crown, ShieldCheck } from "lucide-react";
 import {
   BATAS_GRATIS,
   HARGA,
@@ -97,107 +97,122 @@ export default function LanggananView({ pro, berakhirISO, terpakai, clientKey, u
   }
 
   return (
-    <div className="px-5 pb-28 pt-8">
-      <Script src={urlSnap} data-client-key={clientKey} strategy="afterInteractive" />
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto w-full max-w-sm px-5 pb-12 pt-6">
+        <Script src={urlSnap} data-client-key={clientKey} strategy="afterInteractive" />
 
-      <header>
-        <p className="text-sm text-muted">Routinely</p>
-        <h1 className="flex items-center gap-2 text-3xl font-bold">
-          Pro <Crown className="size-6 text-primary" />
-        </h1>
-      </header>
+        <Link
+          href="/beranda"
+          className="inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1.5 text-xs font-semibold text-soft-foreground"
+        >
+          <ArrowLeft className="size-4" /> Beranda
+        </Link>
 
-      {pro && berakhirISO ? (
-        <section className="mt-5 rounded-2xl bg-soft p-4">
-          <p className="text-sm font-semibold text-primary">Pro kamu aktif</p>
-          <p className="text-xs text-muted">Berlaku sampai {formatTanggal(berakhirISO)}.</p>
-        </section>
-      ) : (
-        <section className="mt-5 flex items-center gap-3 rounded-2xl bg-soft p-4">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Crown className="size-4" />
+        {/* Kartu utama */}
+        <section className="relative mt-4 overflow-hidden rounded-3xl bg-linear-to-br from-primary to-primary-strong p-5 text-primary-foreground shadow-lg shadow-primary/25">
+          <span className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-primary-foreground/10" />
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-primary-foreground/15">
+            <Crown className="size-6" />
           </span>
-          <div>
-            <p className="text-sm font-semibold text-primary">
-              {terpakai >= BATAS_GRATIS ? "Batas harian tercapai" : "Akun gratis"}
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight">Routinely Pro</h1>
+          {pro && berakhirISO ? (
+            <p className="mt-1 text-sm opacity-90">
+              Pro kamu aktif sampai {formatTanggal(berakhirISO)}.
             </p>
-            <p className="text-xs text-muted">
-              {terpakai} dari {BATAS_GRATIS} jadwal gratis hari ini telah digunakan.
+          ) : (
+            <p className="mt-1 text-sm opacity-90">
+              {terpakai >= BATAS_GRATIS ? "Batas harian tercapai. " : ""}
+              {Math.min(terpakai, BATAS_GRATIS)} dari {BATAS_GRATIS} jadwal gratis hari ini sudah
+              terpakai.
             </p>
-          </div>
+          )}
+          {!pro && (
+            <div className="mt-3 h-1.5 rounded-full bg-primary-foreground/25">
+              <div
+                className="h-1.5 rounded-full bg-primary-foreground transition-all"
+                style={{ width: `${Math.min(terpakai / BATAS_GRATIS, 1) * 100}%` }}
+              />
+            </div>
+          )}
         </section>
-      )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        {PAKET.map((k) => {
-          const aktif = dipilih === k;
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setDipilih(k)}
-              aria-pressed={aktif}
-              className={`relative rounded-2xl p-4 text-left transition ${
-                aktif
-                  ? "border-2 border-primary bg-card shadow-md"
-                  : "border-2 border-transparent bg-soft"
-              }`}
-            >
-              {k === "TAHUNAN" && (
-                <span className="absolute right-0 top-0 rounded-bl-lg rounded-tr-2xl bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                  Hemat {HEMAT_TAHUNAN}%
+        <h2 className="mt-6 text-base font-bold">{pro ? "Perpanjang paket" : "Pilih paket"}</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {PAKET.map((k) => {
+            const aktif = dipilih === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setDipilih(k)}
+                aria-pressed={aktif}
+                className={`relative overflow-hidden rounded-2xl bg-card p-4 text-left ring-2 transition active:scale-[0.98] ${
+                  aktif ? "shadow-md shadow-primary/15 ring-primary" : "ring-line"
+                }`}
+              >
+                {k === "TAHUNAN" && (
+                  <span className="absolute right-0 top-0 rounded-bl-xl bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                    Hemat {HEMAT_TAHUNAN}%
+                  </span>
+                )}
+                <span
+                  className={`flex size-5 items-center justify-center rounded-full border-2 ${
+                    aktif ? "border-primary bg-primary text-primary-foreground" : "border-line"
+                  }`}
+                >
+                  {aktif && <Check className="size-3" strokeWidth={3.5} />}
                 </span>
-              )}
-              <p className="text-xs text-muted">{NAMA_PAKET[k]}</p>
-              <p className="mt-1 text-lg font-bold">{rupiah(HARGA[k])}</p>
-              <p className="mt-1 text-xs text-muted">
-                {k === "TAHUNAN" ? `≈ ${rupiah(PER_BULAN_TAHUNAN)}/bulan` : "per bulan"}
-              </p>
-            </button>
-          );
-        })}
-      </div>
+                <p className="mt-3 text-xs font-medium text-muted">{NAMA_PAKET[k]}</p>
+                <p className="mt-0.5 text-xl font-extrabold">{rupiah(HARGA[k])}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  {k === "TAHUNAN" ? `≈ ${rupiah(PER_BULAN_TAHUNAN)}/bulan` : "per bulan"}
+                </p>
+              </button>
+            );
+          })}
+        </div>
 
-      <ul className="mt-5 flex flex-col gap-3">
-        {KEUNGGULAN_PRO.map((t) => (
-          <li key={t} className="flex items-center gap-3 text-sm">
-            <CircleCheck className="size-5 shrink-0 text-emerald-600" />
-            {t}
-          </li>
-        ))}
-      </ul>
+        <ul className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 shadow-sm">
+          {KEUNGGULAN_PRO.map((t) => (
+            <li key={t} className="flex items-center gap-3 text-sm font-medium">
+              <CircleCheck className="size-5 shrink-0 text-success-ink" />
+              {t}
+            </li>
+          ))}
+        </ul>
 
-      <div className="mt-5 flex items-center justify-between rounded-xl bg-soft px-4 py-3 text-xs">
-        <span className="text-muted">Metode: QRIS / VA / E-wallet / Kartu</span>
-        <span className="flex items-center gap-1 font-bold">
-          <ShieldCheck className="size-4 text-emerald-600" />
-          Midtrans
-        </span>
-      </div>
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-soft px-4 py-3 text-xs">
+          <span className="text-muted">Metode: QRIS / VA / E-wallet / Kartu</span>
+          <span className="flex items-center gap-1 font-bold">
+            <ShieldCheck className="size-4 text-success-ink" />
+            Midtrans
+          </span>
+        </div>
 
-      {pesan && (
-        <p role="status" className="mt-4 rounded-xl bg-soft px-3 py-2.5 text-xs">
-          {pesan}
-        </p>
-      )}
-      {galat && (
-        <p role="alert" className="mt-4 text-center text-xs font-medium text-red-500">
-          {galat}
-        </p>
-      )}
+        {pesan && (
+          <p role="status" className="mt-4 rounded-2xl bg-success-soft px-3 py-2.5 text-xs font-medium text-success-ink">
+            {pesan}
+          </p>
+        )}
+        {galat && (
+          <p role="alert" className="mt-4 text-center text-xs font-medium text-danger-ink">
+            {galat}
+          </p>
+        )}
 
-      <div className="mt-6 flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={bayar}
           disabled={memproses}
-          className="h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition active:scale-[0.98] disabled:opacity-60"
+          className="mt-6 h-12 w-full rounded-2xl bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition active:scale-[0.98] disabled:opacity-60"
         >
-          {memproses ? "Memproses..." : pro ? "Perpanjang Pro" : "Upgrade ke Pro"}
+          {memproses
+            ? "Memproses..."
+            : `${pro ? "Perpanjang Pro" : "Upgrade ke Pro"} • ${rupiah(HARGA[dipilih])}`}
         </button>
-        <Link href="/beranda" className="text-sm text-muted">
-          Kembali ke Beranda
-        </Link>
+        <p className="mt-3 text-center text-xs text-muted">
+          Pro langsung aktif setelah pembayaran lunas.
+        </p>
       </div>
     </div>
   );

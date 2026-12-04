@@ -58,44 +58,55 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
   return (
     <li
       ref={baris}
-      className={`p-4 transition ${sibuk ? "opacity-50" : ""} ${
-        disorot ? "bg-soft ring-2 ring-primary/50" : ""
+      className={`px-4 py-3.5 transition ${sibuk ? "opacity-50" : ""} ${
+        disorot ? "bg-soft ring-2 ring-inset ring-primary/50" : ""
       }`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         {onToggle ? (
           <button
             onClick={() => onToggle(j)}
-            aria-label="Tandai selesai"
-            className={`mt-1 flex size-6 shrink-0 items-center justify-center rounded-full ${
-              j.selesai ? "bg-emerald-600 text-white" : "border-2 border-line bg-soft"
+            aria-label={j.selesai ? "Batalkan tanda selesai" : "Tandai selesai"}
+            aria-pressed={j.selesai}
+            className={`flex size-7 shrink-0 items-center justify-center rounded-full transition active:scale-90 ${
+              j.selesai
+                ? "bg-success-solid text-white"
+                : perluTindakan
+                  ? "border-2 border-warning-solid/60 bg-warning-soft"
+                  : "border-2 border-line bg-background hover:border-primary"
             }`}
           >
-            {j.selesai && <Check className="size-4" />}
+            {j.selesai && <Check className="size-4" strokeWidth={3} />}
           </button>
         ) : (
-          <span className="mt-2.5 size-2 shrink-0 rounded-full bg-muted" />
+          <span className="flex size-7 shrink-0 items-center justify-center">
+            <span className="size-2 rounded-full bg-primary/50" />
+          </span>
         )}
 
         <div className="min-w-0 flex-1">
-          <p className={`font-semibold ${j.selesai ? "text-muted line-through" : ""}`}>{j.judul}</p>
-          <p className="text-sm">
+          <p className={`line-clamp-2 break-words font-semibold leading-snug ${j.selesai ? "text-muted line-through" : ""}`}>
+            {j.judul}
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
             <span className={`font-semibold ${j.selesai ? "text-muted" : "text-accent"}`}>
               {j.waktu}
             </span>
-            {j.tanggal && <span className="text-muted"> • {j.tanggal}</span>}
-            {perluTindakan && <span className="font-semibold text-amber-600"> • Terlewat</span>}
+            {j.tanggal && <span className="text-muted">• {j.tanggal}</span>}
+            {perluTindakan && <span className="font-semibold text-warning-ink">• Terlewat</span>}
           </p>
         </div>
 
-        <span className="shrink-0 rounded-md bg-soft px-2 py-1 text-xs text-soft-foreground">
+        <span className="shrink-0 rounded-full bg-soft px-2.5 py-1 text-[11px] font-medium text-soft-foreground">
           {j.pengulangan}
         </span>
         <button
           onClick={() => setMenu(!menu)}
           aria-label="Menu"
           aria-expanded={menu}
-          className="shrink-0 rounded-md bg-soft p-1"
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full transition ${
+            menu ? "bg-primary text-primary-foreground" : "text-muted hover:bg-soft"
+          }`}
         >
           <MoreHorizontal className="size-4" />
         </button>
@@ -103,19 +114,27 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
 
       {/* Tiga pilihan untuk jadwal yang terlewat */}
       {perluTindakan && (
-        <div className="mt-3 rounded-xl bg-amber-500/10 p-3">
-          <p className="text-xs font-semibold text-amber-600">Waktunya sudah lewat. Bagaimana jadwal ini?</p>
+        <div className="mt-3 animate-muncul rounded-2xl bg-warning-soft p-3">
+          <p className="text-xs font-semibold text-warning-ink">
+            Waktunya sudah lewat. Bagaimana jadwal ini?
+          </p>
           <div className="mt-2 grid grid-cols-3 gap-2 text-xs font-semibold">
             <button
               onClick={() => onToggle?.(j)}
-              className="rounded-lg bg-emerald-600 py-2 text-white"
+              className="rounded-xl bg-success-solid py-2 text-white transition active:scale-95"
             >
               Selesai
             </button>
-            <button onClick={() => setUlang(true)} className="rounded-lg bg-soft py-2 text-primary">
+            <button
+              onClick={() => setUlang(true)}
+              className="rounded-xl bg-card py-2 text-primary transition active:scale-95"
+            >
               Jadwal ulang
             </button>
-            <button onClick={() => hapus("ini")} className="rounded-lg bg-red-500/10 py-2 text-red-500">
+            <button
+              onClick={() => hapus("ini")}
+              className="rounded-xl bg-card py-2 text-danger-ink transition active:scale-95"
+            >
               Batalkan
             </button>
           </div>
@@ -123,13 +142,13 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
       )}
 
       {menu && (
-        <div className="mt-3 flex items-center justify-around rounded-xl bg-card py-2.5 text-sm font-semibold shadow-md">
+        <div className="mt-3 grid animate-muncul grid-cols-3 gap-2 text-xs font-semibold">
           <button
             onClick={() => {
               setMenu(false);
               setEdit(true);
             }}
-            className="flex items-center gap-1.5 text-primary"
+            className="flex flex-col items-center gap-1 rounded-xl bg-soft py-2.5 text-primary"
           >
             <Pencil className="size-4" /> Edit
           </button>
@@ -138,18 +157,21 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
               setMenu(false);
               setUlang(true);
             }}
-            className="flex items-center gap-1.5 text-amber-600"
+            className="flex flex-col items-center gap-1 rounded-xl bg-warning-soft py-2.5 text-warning-ink"
           >
-            <CalendarClock className="size-4" /> Ulang
+            <CalendarClock className="size-4" /> Jadwal ulang
           </button>
-          <button onClick={klikHapus} className="flex items-center gap-1.5 text-red-500">
+          <button
+            onClick={klikHapus}
+            className="flex flex-col items-center gap-1 rounded-xl bg-danger-soft py-2.5 text-danger-ink"
+          >
             <Trash2 className="size-4" /> Hapus
           </button>
         </div>
       )}
 
       {galat && (
-        <p role="alert" className="mt-2 text-xs font-medium text-red-500">
+        <p role="alert" className="mt-2 text-xs font-medium text-danger-ink">
           {galat}
         </p>
       )}
@@ -157,7 +179,7 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
       {/* Pilihan hapus untuk jadwal berulang */}
       {dialogHapus && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center"
+          className="fixed inset-0 z-40 flex animate-pudar items-end justify-center bg-overlay p-4 sm:items-center"
           onClick={() => setDialogHapus(false)}
         >
           <div
@@ -165,26 +187,29 @@ export default function BarisJadwal({ item: j, onToggle, setelahAksi, terlewat, 
             aria-modal="true"
             aria-label="Hapus jadwal berulang"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-xl"
+            className="w-full max-w-sm animate-naik rounded-3xl bg-card p-5 text-foreground shadow-2xl"
           >
-            <h3 className="text-base font-bold">Hapus jadwal berulang</h3>
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-danger-soft text-danger-ink">
+              <Trash2 className="size-5" />
+            </span>
+            <h3 className="mt-3 text-lg font-bold">Hapus jadwal berulang</h3>
             <p className="mt-1 text-sm text-muted">
               &ldquo;{j.judul}&rdquo; berulang. Mau hapus yang mana?
             </p>
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-5 flex flex-col gap-2">
               <button
                 onClick={() => hapus("ini")}
-                className="rounded-xl bg-soft py-3 text-sm font-semibold text-primary"
+                className="rounded-2xl bg-soft py-3 text-sm font-semibold text-soft-foreground"
               >
                 Hanya tanggal ini
               </button>
               <button
                 onClick={() => hapus("semua")}
-                className="rounded-xl bg-red-500 py-3 text-sm font-semibold text-white"
+                className="rounded-2xl bg-danger-solid py-3 text-sm font-semibold text-white"
               >
                 Semua jadwal ini
               </button>
-              <button onClick={() => setDialogHapus(false)} className="py-2 text-sm text-muted">
+              <button onClick={() => setDialogHapus(false)} className="py-2 text-sm font-medium text-muted">
                 Batal
               </button>
             </div>

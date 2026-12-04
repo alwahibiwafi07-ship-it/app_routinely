@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Ghost, Infinity as InfinityIcon } from "lucide-react";
+import { CalendarCheck, Check, Infinity as InfinityIcon } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 const jadwal = [
-  { nama: "Minum vitamin", waktu: "08.00 WIB", warna: "bg-indigo-600" },
-  { nama: "Bayar kos bulanan", waktu: "Tgl 1", warna: "bg-emerald-500" },
-  { nama: "Pajak motor", waktu: "12 Nov", warna: "bg-slate-600" },
+  { nama: "Minum vitamin", waktu: "08.00 WIB", warna: "bg-primary" },
+  { nama: "Bayar kos bulanan", waktu: "Tgl 1", warna: "bg-success-solid" },
+  { nama: "Pajak motor", waktu: "12 Nov", warna: "bg-warning-solid" },
 ];
 
 export default function LoginPage() {
@@ -38,37 +38,37 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen justify-center bg-[#faf9ff] text-slate-900">
+    <main className="flex min-h-screen justify-center bg-background text-foreground">
       <div className="flex w-full max-w-sm flex-col px-5 py-8">
         <header className="flex items-center gap-3">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-indigo-600">
-            <InfinityIcon className="size-7 text-white" />
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-primary-strong shadow-lg shadow-primary/30">
+            <InfinityIcon className="size-7 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold leading-tight">Routinely</h1>
-            <p className="text-sm font-medium text-slate-500">Jangan lewatkan yang rutin.</p>
+            <h1 className="text-2xl font-extrabold leading-tight tracking-tight">Routinely</h1>
+            <p className="text-sm font-medium text-muted">Jangan lewatkan yang rutin.</p>
           </div>
         </header>
 
         {/* Kartu pratinjau */}
-        <section className="mt-6 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(79,70,229,0.08)]">
+        <section className="mt-6 rounded-3xl border border-line bg-card p-5 shadow-xl shadow-primary/10">
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm font-semibold text-slate-700">Jadwal otomatis tersinkron</p>
-            <span className="flex size-9 items-center justify-center rounded-full bg-indigo-600">
-              <Ghost className="size-4 text-white" />
+            <p className="text-sm font-semibold">Jadwal otomatis tersinkron</p>
+            <span className="flex size-9 items-center justify-center rounded-full bg-soft text-primary">
+              <CalendarCheck className="size-4" />
             </span>
           </div>
           <ul className="flex flex-col gap-3">
             {jadwal.map((j) => (
               <li
                 key={j.nama}
-                className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 text-sm"
+                className="flex items-center justify-between rounded-2xl border border-line bg-background px-4 py-3 text-sm"
               >
                 <span className="flex items-center gap-3 font-semibold">
                   <span className={`size-2.5 rounded-full ${j.warna}`} />
                   {j.nama}
                 </span>
-                <span className="font-semibold text-slate-500">{j.waktu}</span>
+                <span className="font-semibold text-muted">{j.waktu}</span>
               </li>
             ))}
           </ul>
@@ -77,8 +77,8 @@ export default function LoginPage() {
         {/* Bagian tengah: mengisi ruang kosong dan memusatkan isinya */}
         <section className="flex flex-1 flex-col justify-center gap-4 py-8 text-center">
           <div>
-            <h2 className="text-3xl font-extrabold">Selamat Datang</h2>
-            <p className="mt-2 text-slate-500">
+            <h2 className="text-3xl font-extrabold tracking-tight">Selamat Datang</h2>
+            <p className="mt-2 text-muted">
               Masuk dengan akun Google Anda untuk mulai mengelola rutinitas harian.
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function LoginPage() {
             type="button"
             onClick={masukDenganGoogle}
             disabled={loading}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white font-semibold shadow-sm transition active:scale-[0.98] disabled:opacity-60"
+            className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl border border-line bg-card font-semibold shadow-sm transition hover:border-primary/50 active:scale-[0.98] disabled:opacity-60"
           >
             <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
               <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
@@ -98,28 +98,28 @@ export default function LoginPage() {
             {loading ? "Mengalihkan..." : "Masuk dengan Google"}
           </button>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Akun Anda dibuat otomatis saat pertama kali masuk.
           </p>
 
           {/* Persetujuan */}
-          <label className="mx-auto flex cursor-pointer items-start gap-3 text-left text-xs text-slate-600">
+          <label className="mx-auto flex cursor-pointer items-start gap-3 text-left text-xs text-muted">
             <input
               type="checkbox"
               checked={setuju}
               onChange={(e) => setSetuju(e.target.checked)}
               className="peer sr-only"
             />
-            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-indigo-200 bg-white text-white transition peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-600/40">
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-line bg-card text-transparent transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40">
               <Check className="size-3.5" strokeWidth={3} />
             </span>
             <span>
               Saya setuju dengan{" "}
-              <Link href="#" className="text-indigo-600 underline">
+              <Link href="#" className="font-medium text-primary underline">
                 Syarat Layanan
               </Link>{" "}
               dan{" "}
-              <Link href="#" className="text-indigo-600 underline">
+              <Link href="#" className="font-medium text-primary underline">
                 Kebijakan Privasi
               </Link>
               .
@@ -127,19 +127,19 @@ export default function LoginPage() {
           </label>
 
           {perluSetuju && (
-            <p role="alert" className="text-xs font-medium text-red-500">
+            <p role="alert" className="text-xs font-medium text-danger-ink">
               Centang persetujuan dulu untuk melanjutkan.
             </p>
           )}
           {galat && (
-            <p role="alert" className="text-xs font-medium text-red-500">
+            <p role="alert" className="text-xs font-medium text-danger-ink">
               {galat}
             </p>
           )}
         </section>
 
         {/* Catatan izin */}
-        <footer className="text-center text-xs text-slate-400">
+        <footer className="text-center text-xs text-muted">
           Routinely meminta izin membaca &amp; menulis Google Calendar agar alarm pengingat
           berbunyi di gawai Anda.
         </footer>
