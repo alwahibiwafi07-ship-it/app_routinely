@@ -115,11 +115,11 @@ export default function LoginPage() {
             </span>
             <span>
               Saya setuju dengan{" "}
-              <Link href="#" className="font-medium text-primary underline">
+              <Link href="/syarat" target="_blank" className="font-medium text-primary underline">
                 Syarat Layanan
               </Link>{" "}
               dan{" "}
-              <Link href="#" className="font-medium text-primary underline">
+              <Link href="/privasi" target="_blank" className="font-medium text-primary underline">
                 Kebijakan Privasi
               </Link>
               .
