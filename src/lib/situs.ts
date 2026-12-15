@@ -9,4 +9,4 @@ export const TANGGAL_BERLAKU = "7 Desember 2026";
 
 // Kode verifikasi Google Search Console (isi "content" dari tag meta google-site-verification).
 // Kosong = tag tidak dipasang.
-export const KODE_VERIFIKASI_GOOGLE = "";
+export const KODE_VERIFIKASI_GOOGLE = "B1bEzOPuhiUAfC1gFISz_iFQkyfR7RqJnqgOGd3aZuU";
