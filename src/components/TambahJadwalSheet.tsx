@@ -148,7 +148,7 @@ export default function TambahJadwalSheet({ onTutup }: Props) {
         hasil.sinkron === "ok"
           ? "tersimpan dan sudah masuk ke Google Calendar-mu."
           : hasil.sinkron === "izin"
-            ? "tersimpan, tapi belum masuk Google Calendar karena izin kalender belum aktif atau sudah kedaluwarsa. Coba keluar lalu login lagi."
+            ? "tersimpan, tapi belum masuk Google Calendar karena kalendernya belum terhubung. Tekan Hubungkan di Beranda."
             : "tersimpan, tapi belum bisa masuk Google Calendar saat ini. Coba lagi nanti.";
       const info: Pesan = {
         peran: "info",

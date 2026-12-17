@@ -208,7 +208,7 @@ export default function EditJadwalSheet({ item, onTutup, setelahAksi }: Props) {
           <p role="status" className="mt-4 rounded-xl bg-warning-soft px-3 py-2.5 text-xs text-warning-ink">
             Perubahan tersimpan di Routinely, tetapi{" "}
             {hasil.sinkron === "izin"
-              ? "izin Google Calendar belum aktif atau sudah kedaluwarsa. Coba keluar lalu login lagi."
+              ? "Google Calendar belum terhubung. Tekan Hubungkan di Beranda."
               : "Google Calendar belum bisa diperbarui saat ini. Coba lagi nanti."}
           </p>
         )}

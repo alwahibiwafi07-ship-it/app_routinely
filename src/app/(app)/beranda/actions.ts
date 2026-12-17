@@ -12,7 +12,7 @@ import {
   type JadwalUntukGoogle,
 } from "@/lib/googleCalendar";
 import { jamKeMenit, menitSekarangWIB } from "@/lib/waktu";
-import { cariHariPenuh } from "@/lib/jadwal";
+import { cariHariPenuh, syaratBelumTerkirim } from "@/lib/jadwal";
 import { apakahPro } from "@/lib/langganan";
 
 const POLA_ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,7 +29,7 @@ export type BuatJadwalInput = {
 };
 
 // ok     = tersimpan dan masuk Google Calendar
-// izin   = tersimpan, tapi izin Google Calendar belum ada / kedaluwarsa (perlu login ulang)
+// izin   = tersimpan, tapi izin Google Calendar belum ada / kedaluwarsa (perlu dihubungkan lagi)
 // gagal  = tersimpan, tapi Google Calendar sedang bermasalah
 // batas  = TIDAK tersimpan: akun gratis sudah penuh pada tanggalPenuh
 export type HasilBuat = {
@@ -85,6 +85,38 @@ function segarkan() {
   revalidatePath("/beranda");
   revalidatePath("/kalender");
   revalidatePath("/riwayat");
+}
+
+// Mengirim jadwal yang dibuat sebelum Google Calendar dihubungkan (atau yang dulu gagal terkirim)
+export async function kirimJadwalTertinggal(): Promise<{ gagal: number }> {
+  const { user } = await wajibLogin();
+  const hariIni = keDate(hariIniWIB());
+  const daftar = await prisma.jadwal.findMany({
+    where: syaratBelumTerkirim(user.id, hariIni),
+    include: {
+      kejadian: { where: { status: { in: ["BATAL", "DITUNDA"] }, tanggal: { gte: hariIni } } },
+    },
+    take: 50,
+  });
+
+  let terkirim = 0;
+  for (const j of daftar) {
+    try {
+      const eventId = await buatEventGoogle(user.id, j);
+      await prisma.jadwal.update({ where: { id: j.id }, data: { googleEventId: eventId } });
+      terkirim++;
+      // Tanggal yang sudah dibatalkan / dipindah tidak perlu berbunyi
+      if (j.pengulangan !== "SEKALI") {
+        for (const k of j.kejadian) await hapusInstansiGoogle(user.id, eventId, keISO(k.tanggal));
+      }
+    } catch (e) {
+      console.error("KIRIM TERTINGGAL GAGAL:", e instanceof Error ? e.message : e);
+      if (e instanceof GalatKalender && e.kode === "IZIN") break;
+    }
+  }
+
+  segarkan();
+  return { gagal: daftar.length - terkirim };
 }
 
 export async function buatJadwal(input: BuatJadwalInput): Promise<HasilBuat> {

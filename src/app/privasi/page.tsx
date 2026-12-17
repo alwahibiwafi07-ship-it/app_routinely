@@ -26,12 +26,13 @@ export default function PrivasiPage() {
 
       <Bagian judul="2. Data yang kami kumpulkan">
         <p>
-          <strong>Dari akun Google kamu</strong> (saat masuk dengan Google):
+          <strong>Dari akun Google kamu:</strong>
         </p>
         <ul className={daftar}>
-          <li>Nama, alamat email, dan foto profil, untuk membuat dan menampilkan akun kamu.</li>
+          <li>Saat masuk: nama, alamat email, dan foto profil, untuk membuat dan menampilkan akun kamu.</li>
           <li>
-            Izin akses Google Calendar (<code>calendar.events</code>), untuk membuat, mengubah, dan
+            Hanya jika kamu menekan &ldquo;Hubungkan Google Calendar&rdquo;: izin akses Google
+            Calendar (<code>calendar.events</code>), untuk membuat, mengubah, dan
             menghapus acara jadwal yang kamu buat di Routinely.
           </li>
           <li>Token akses dan token penyegaran dari Google, supaya sinkronisasi kalender tetap berjalan.</li>

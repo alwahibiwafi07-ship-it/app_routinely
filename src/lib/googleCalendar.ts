@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { IZIN_KALENDER } from "@/lib/situs";
 import { keISO, tambahHari } from "@/lib/tanggal";
 
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
@@ -32,17 +33,54 @@ export type JadwalUntukGoogle = {
 
 // ---------- Token ----------
 
+type AkunGoogle = { scope: string | null; refreshToken: string | null; idToken: string | null };
+
+// Token hanya berlaku untuk OAuth client yang menerbitkannya. Kalau client ID diganti,
+// token lama tidak bisa dipakai lagi dan kalender harus dihubungkan ulang.
+function dariClientIni(idToken: string | null): boolean {
+  if (!idToken) return false;
+  try {
+    const isi = JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString());
+    return isi.aud === process.env.GOOGLE_CLIENT_ID;
+  } catch {
+    return false;
+  }
+}
+
+function punyaIzin(akun: AkunGoogle): boolean {
+  return (
+    !!akun.refreshToken &&
+    !!akun.scope?.split(",").includes(IZIN_KALENDER) &&
+    dariClientIni(akun.idToken)
+  );
+}
+
+export async function kalenderTerhubung(userId: string): Promise<boolean> {
+  const akun = await prisma.account.findFirst({
+    where: { userId, providerId: "google" },
+    select: { scope: true, refreshToken: true, idToken: true },
+  });
+  return !!akun && punyaIzin(akun);
+}
+
+// Izin sudah tidak berlaku: buang tokennya supaya tombol "Hubungkan" muncul lagi
+async function lupakanToken(userId: string) {
+  await prisma.account.updateMany({
+    where: { userId, providerId: "google" },
+    data: { accessToken: null, refreshToken: null, accessTokenExpiresAt: null },
+  });
+}
+
 async function ambilAccessToken(userId: string): Promise<string> {
   const akun = await prisma.account.findFirst({ where: { userId, providerId: "google" } });
   if (!akun) throw new GalatKalender("IZIN", "Akun Google tidak ditemukan");
+  if (!punyaIzin(akun)) throw new GalatKalender("IZIN", "Google Calendar belum dihubungkan");
 
   const masihBerlaku =
     akun.accessToken &&
     akun.accessTokenExpiresAt &&
     akun.accessTokenExpiresAt.getTime() > Date.now() + 60_000;
   if (masihBerlaku) return akun.accessToken as string;
-
-  if (!akun.refreshToken) throw new GalatKalender("IZIN", "Refresh token kosong");
 
   let res: Response;
   try {
@@ -52,7 +90,7 @@ async function ambilAccessToken(userId: string): Promise<string> {
       body: new URLSearchParams({
         client_id: process.env.GOOGLE_CLIENT_ID as string,
         client_secret: process.env.GOOGLE_CLIENT_SECRET as string,
-        refresh_token: akun.refreshToken,
+        refresh_token: akun.refreshToken as string,
         grant_type: "refresh_token",
       }),
       signal: AbortSignal.timeout(15_000),
@@ -66,6 +104,7 @@ async function ambilAccessToken(userId: string): Promise<string> {
     // invalid_grant = refresh token kedaluwarsa/dicabut (mis. mode Testing 7 hari)
     const izin = data?.error === "invalid_grant" || res.status === 400 || res.status === 401;
     console.error("GOOGLE TOKEN GAGAL:", res.status, data?.error);
+    if (data?.error === "invalid_grant") await lupakanToken(userId);
     throw new GalatKalender(izin ? "IZIN" : "API", "Gagal memperbarui token Google");
   }
 
@@ -186,6 +225,7 @@ export async function buatEventGoogle(userId: string, j: JadwalUntukGoogle): Pro
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error("GOOGLE CALENDAR BUAT GAGAL:", res.status, JSON.stringify(data).slice(0, 400));
+    if (data?.error?.errors?.[0]?.reason === "insufficientPermissions") await lupakanToken(userId);
     throw new GalatKalender(
       res.status === 401 || res.status === 403 ? "IZIN" : "API",
       `Calendar API menolak (${res.status})`,

@@ -64,7 +64,7 @@ export default function JadwalUlangSheet({ item, onTutup, setelahAksi }: Props) 
         } else {
           setCatatan(
             hasil.sinkron === "izin"
-              ? "Tersimpan di Routinely, tapi izin Google Calendar perlu diperbarui. Keluar lalu masuk lagi."
+              ? "Tersimpan di Routinely, tapi Google Calendar belum terhubung. Tekan Hubungkan di Beranda."
               : "Tersimpan di Routinely, tapi Google Calendar sedang bermasalah.",
           );
         }

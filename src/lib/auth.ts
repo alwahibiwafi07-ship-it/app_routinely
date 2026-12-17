@@ -8,14 +8,17 @@ export const auth = betterAuth({
   session: {
     cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
+  account: {
+    // Login hanya minta nama & email. Token kalender yang sudah tersimpan
+    // tidak boleh ditimpa token login, supaya sinkron tetap jalan.
+    updateAccountOnSignIn: false,
+  },
   socialProviders: {
-  
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-      scope: ["https://www.googleapis.com/auth/calendar.events"],
       accessType: "offline",
-      prompt: "select_account consent",
+      prompt: "select_account",
     },
   },
   plugins: [nextCookies()],

@@ -140,6 +140,24 @@ export async function ambilJadwalHari(userId: string, iso: string): Promise<Item
   return hasil[iso] ?? [];
 }
 
+// Jadwal yang masih akan muncul tapi belum ada di Google Calendar
+export function syaratBelumTerkirim(userId: string, hariIni: Date) {
+  return {
+    userId,
+    aktif: true,
+    googleEventId: null,
+    OR: [
+      { pengulangan: "SEKALI" as const, tanggalMulai: { gte: hariIni } },
+      { pengulangan: { not: "SEKALI" as const }, sampaiTanggal: null },
+      { pengulangan: { not: "SEKALI" as const }, sampaiTanggal: { gte: hariIni } },
+    ],
+  };
+}
+
+export function hitungBelumTerkirim(userId: string): Promise<number> {
+  return prisma.jadwal.count({ where: syaratBelumTerkirim(userId, keDate(hariIniWIB())) });
+}
+
 // Kuota akun gratis: cari tanggal pertama yang akan melebihi BATAS_GRATIS
 // jika jadwal calon ini ditambahkan. Mengembalikan null kalau aman.
 export async function cariHariPenuh(

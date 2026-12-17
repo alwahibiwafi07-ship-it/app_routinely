@@ -39,7 +39,7 @@ const FITUR = [
 const LANGKAH = [
   "Masuk dengan akun Google kamu.",
   "Ketik jadwal dengan kalimat biasa, lalu periksa drafnya.",
-  "Tekan Simpan. Jadwal masuk ke Google Calendar dan pengingat berbunyi saat waktunya tiba.",
+  "Hubungkan Google Calendar, lalu tekan Simpan. Pengingat berbunyi saat waktunya tiba.",
 ];
 
 export default async function Home() {

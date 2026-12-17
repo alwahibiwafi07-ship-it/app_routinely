@@ -7,6 +7,7 @@ import { CalendarPlus, ChevronRight, Crown, LogOut, Plus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import TambahJadwalSheet from "@/components/TambahJadwalSheet";
 import BarisJadwal from "@/components/BarisJadwal";
+import HubungkanKalender from "@/components/HubungkanKalender";
 import { BATAS_GRATIS, HARGA, rupiah } from "@/lib/paket";
 import { formatTanggalPanjang } from "@/lib/kalender";
 import { sudahTerlewat } from "@/lib/waktu";
@@ -20,6 +21,9 @@ type Props = {
   hariIni: ItemJadwal[];
   besok: ItemJadwal[];
   pro: boolean;
+  email: string;
+  kalenderTerhubung: boolean;
+  belumTerkirim: number;
 };
 
 // menit = menit sejak tengah malam WIB, -1 kalau belum diketahui (saat render di server)
@@ -31,7 +35,16 @@ function sapaan(menit: number): string {
   return "Selamat malam";
 }
 
-export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro }: Props) {
+export default function BerandaView({
+  namaDepan,
+  tanggalISO,
+  hariIni,
+  besok,
+  pro,
+  email,
+  kalenderTerhubung,
+  belumTerkirim,
+}: Props) {
   const router = useRouter();
   const fokusId = useSearchParams().get("jadwal");
   const menit = useMenitSekarang();
@@ -191,6 +204,12 @@ export default function BerandaView({ namaDepan, tanggalISO, hariIni, besok, pro
           )}
         </div>
       </section>
+
+      <HubungkanKalender
+        email={email}
+        terhubung={kalenderTerhubung}
+        belumTerkirim={belumTerkirim}
+      />
 
       {!pro && (
         <Link

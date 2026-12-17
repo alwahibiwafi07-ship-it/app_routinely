@@ -140,8 +140,8 @@ export default function LoginPage() {
 
         {/* Catatan izin */}
         <footer className="text-center text-xs text-muted">
-          Routinely meminta izin membaca &amp; menulis Google Calendar agar alarm pengingat
-          berbunyi di gawai Anda.
+          Saat masuk, Routinely hanya memakai nama, email, dan foto profil Anda. Google Calendar bisa
+          dihubungkan nanti dari Beranda.
         </footer>
       </div>
     </main>
